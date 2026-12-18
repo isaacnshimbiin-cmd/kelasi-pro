@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { nomComplet, type Ecole } from '../metier'
+import { nomComplet, type Ecole, type Membre } from '../metier'
+import Inscription from './Inscription'
 import { useEleves } from '../donnees'
 
-export default function Eleves({ ecole }: { ecole: Ecole }) {
+export default function Eleves({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
+  const [ouvert, setOuvert] = useState(false)
   const { eleves, erreur } = useEleves(ecole.code)
   const [cherche, setCherche] = useState('')
   const [classe, setClasse] = useState('')
@@ -16,8 +18,12 @@ export default function Eleves({ ecole }: { ecole: Ecole }) {
     <>
       <div className="entete">
         <h2 style={{ fontSize: 24 }}>Élèves</h2>
-        <button className="bouton pas-imprime" onClick={() => window.print()}>Imprimer la liste</button>
+        <div style={{ display: 'flex', gap: 10 }} className="pas-imprime">
+          <button className="bouton" onClick={() => window.print()}>Imprimer la liste</button>
+          <button className="bouton principal" onClick={() => setOuvert(true)}>Inscrire un élève</button>
+        </div>
       </div>
+      {ouvert && <Inscription ecole={ecole} moi={moi} fini={() => setOuvert(false)} />}
       {erreur && <div className="alerte">{erreur}</div>}
       <div className="filtres">
         <label>Rechercher<input type="search" placeholder="Nom ou matricule" value={cherche} onChange={(e) => setCherche(e.target.value)} /></label>

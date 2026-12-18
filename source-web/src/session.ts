@@ -26,7 +26,8 @@ async function chercher(u: User): Promise<Arrivee> {
   const ecole: Ecole = {
     code, nom: texte(e.get('nom')), niveau: texte(e.get('niveau')), anneeScolaire: texte(e.get('anneeScolaire')),
     adresse: texte(e.get('adresse')), sousDivision: texte(e.get('sousDivision')), responsable: texte(e.get('responsable')),
-    telephone: texte(e.get('telephone')), monnaies: (e.get('monnaies') as string[] | undefined) ?? [],
+    telephone: texte(e.get('telephone')), monnaies: (e.get('monnaies') as ('CDF' | 'USD')[] | undefined) ?? [],
+    anneeDebut: Number(e.get('anneeDebut') ?? 0), sousDivisionId: texte(e.get('sousDivisionId')),
   }
   const moi: Membre = { adresse, nom: texte(m.get('nom')), code: texte(m.get('code')), role: m.get('role') as Role, actif: true }
   return { type: 'membre', adresse, ecole, moi }

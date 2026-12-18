@@ -5,27 +5,34 @@ import { Droits, LIBELLE_ROLE, SUPPORT, type Ecole, type Membre, type Role } fro
 import Icone from './Icone'
 import TableauDeBord from './pages/TableauDeBord'
 import Eleves from './pages/Eleves'
+import Finances, { Centralisation } from './pages/Finances'
+import Caisse from './pages/Caisse'
+import Presences from './pages/Presences'
+import Discipline from './pages/Discipline'
+import Points from './pages/Points'
+import Personnel, { Classes } from './pages/Personnel'
 
 const BASE = import.meta.env.BASE_URL
+const FAITES = ['eleves', 'classes', 'personnel', 'frais', 'centralisation', 'caisse', 'presences', 'points', 'discipline']
 
 type Page = { id: string; titre: string; icone: string; voit: (r: Role) => boolean }
 const RUBRIQUES: { titre: string; pages: Page[] }[] = [
   { titre: 'Administration', pages: [
     { id: 'eleves', titre: 'Élèves', icone: 'eleves', voit: () => true },
-    { id: 'classes', titre: 'Classes et options', icone: 'classes', voit: Droits.organise },
+    { id: 'classes', titre: 'Classes et options', icone: 'classes', voit: () => true },
     { id: 'personnel', titre: 'Personnel et accès', icone: 'comptes', voit: (r) => r === 'ADMINISTRATEUR' },
     { id: 'fin', titre: "Fin d'année", icone: 'rapport', voit: Droits.organise },
   ] },
   { titre: 'Finances', pages: [
     { id: 'frais', titre: 'Frais et encaissement', icone: 'frais', voit: Droits.finances },
     { id: 'centralisation', titre: 'Centralisation', icone: 'rapport', voit: Droits.finances },
-    { id: 'caisse', titre: 'Caisse et dépenses', icone: 'frais', voit: Droits.finances },
+    { id: 'caisse', titre: 'Caisse et dépenses', icone: 'frais', voit: (r) => ['ADMINISTRATEUR', 'TRESORIER', 'PROVISEUR', 'PERCEPTEUR', 'CAISSIER', 'PREFET'].includes(r) },
     { id: 'repartition', titre: 'Répartition', icone: 'valider', voit: Droits.finances },
   ] },
   { titre: 'Pédagogie', pages: [
-    { id: 'presences', titre: 'Présences', icone: 'presences', voit: Droits.pedagogie },
+    { id: 'presences', titre: 'Présences', icone: 'presences', voit: (r) => ['PREFET_DISCIPLINE', 'PROVISEUR', 'SECRETAIRE', 'ENSEIGNANT', 'ADMINISTRATEUR', 'PREFET'].includes(r) },
     { id: 'points', titre: 'Points et billets', icone: 'points', voit: Droits.pedagogie },
-    { id: 'discipline', titre: 'Discipline', icone: 'discipline', voit: Droits.pedagogie },
+    { id: 'discipline', titre: 'Discipline', icone: 'discipline', voit: (r) => ['ADMINISTRATEUR', 'PREFET', 'PREFET_DISCIPLINE', 'PROVISEUR', 'SECRETAIRE'].includes(r) },
     { id: 'proclamation', titre: 'Proclamation', icone: 'rapport', voit: Droits.pedagogie },
   ] },
 ]
@@ -92,10 +99,18 @@ function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
           </div>
         </div>
         {page === 'tableau' && <TableauDeBord ecole={ecole} />}
-        {page === 'eleves' && <Eleves ecole={ecole} />}
-        {courante && !['eleves'].includes(page) && (
+        {page === 'eleves' && <Eleves ecole={ecole} moi={moi} />}
+        {page === 'classes' && <Classes ecole={ecole} moi={moi} />}
+        {page === 'personnel' && <Personnel ecole={ecole} moi={moi} />}
+        {page === 'frais' && <Finances ecole={ecole} moi={moi} />}
+        {page === 'centralisation' && <Centralisation ecole={ecole} moi={moi} />}
+        {page === 'caisse' && <Caisse ecole={ecole} moi={moi} />}
+        {page === 'presences' && <Presences ecole={ecole} moi={moi} />}
+        {page === 'points' && <Points ecole={ecole} moi={moi} />}
+        {page === 'discipline' && <Discipline ecole={ecole} moi={moi} />}
+        {courante && !FAITES.includes(page) && (
           <div className="boite"><h2 style={{ fontSize: 20 }}>{courante.titre}</h2>
-            <p className="discret">Cet écran arrive dans une prochaine version de KELASI Pro Web. En attendant, utilisez la tablette.</p></div>
+            <p className="discret">Cet écran se fait encore sur la tablette ; il arrive bientôt sur ordinateur.</p></div>
         )}
       </main>
     </div>
