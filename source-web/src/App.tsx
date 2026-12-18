@@ -69,13 +69,20 @@ function Connexion({ arrivee }: { arrivee: Arrivee }) {
 }
 
 function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
-  const [page, setPage] = useState('tableau')
+  const [page, setPageBrut] = useState('tableau')
+  const [menuOuvert, setMenuOuvert] = useState(false)
+  // Sur téléphone, le menu se referme et la page remonte : on voit tout de suite l'écran choisi.
+  const setPage = (p: string) => { setPageBrut(p); setMenuOuvert(false); window.scrollTo({ top: 0 }) }
   const tout = RUBRIQUES.flatMap((r) => r.pages)
   const courante = tout.find((p) => p.id === page)
   return (
     <div className="coquille">
-      <nav className="menu" aria-label="Menu">
+      <div className="barre-mobile">
         <Marque clair />
+        <button className="bouton petit" aria-expanded={menuOuvert} onClick={() => setMenuOuvert(!menuOuvert)}>{menuOuvert ? 'Fermer' : 'Menu'}</button>
+      </div>
+      <nav className={`menu${menuOuvert ? ' ouvert' : ''}`} aria-label="Menu">
+        <span className="pas-mobile"><Marque clair /></span>
         <button className={page === 'tableau' ? 'actif' : ''} onClick={() => setPage('tableau')}><Icone nom="tableau" />Tableau de bord</button>
         {RUBRIQUES.map((r) => {
           const pages = r.pages.filter((p) => p.voit(moi.role))

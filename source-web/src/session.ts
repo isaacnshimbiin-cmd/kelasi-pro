@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
+import { getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from 'firebase/auth'
 import { doc, getDoc, getDocFromServer } from 'firebase/firestore'
 import { auth, db, google } from './firebase'
 import { SUPPORT, type Ecole, type Membre, type Role } from './metier'
@@ -45,5 +45,15 @@ export function useArrivee() {
   return arrivee
 }
 
-export const connecter = () => signInWithPopup(auth, google)
+// Sur ordinateur, une fenêtre Google s'ouvre. Sur téléphone, ces fenêtres sont souvent bloquées : on passe par la page Google, puis on revient.
+const telephone = () => /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+export async function connecter() {
+  if (telephone()) return signInWithRedirect(auth, google)
+  try { await signInWithPopup(auth, google) } catch (e) {
+    const code = (e as { code?: string }).code
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') return signInWithRedirect(auth, google)
+    throw e
+  }
+}
+getRedirectResult(auth).catch(() => undefined)
 export const deconnecter = () => signOut(auth)

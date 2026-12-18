@@ -53,3 +53,14 @@ td input.note { width: 80px; height: 36px; border: 1px solid #C3CADB; border-rad
 .marques { display: flex; gap: 4px; }
 .marques button { min-width: 44px; height: 36px; border: 1px solid #C3CADB; border-radius: 8px; background: #fff; font-weight: 600; }
 .marques button.on { background: var(--nuit); color: #fff; border-color: var(--nuit); }
+
+.barre-mobile { display: none; }
+@media (max-width: 760px) {
+  .coquille { flex-direction: column; }
+  .barre-mobile { display: flex; align-items: center; justify-content: space-between; background: var(--nuit); padding: 10px 16px; position: sticky; top: 0; z-index: 5; }
+  .barre-mobile .marque { color: #fff; }
+  .pas-mobile { display: none; }
+  nav.menu { display: none; max-width: none; flex: none; }
+  nav.menu.ouvert { display: flex; }
+  main.contenu { padding: 18px 14px; }
+}
