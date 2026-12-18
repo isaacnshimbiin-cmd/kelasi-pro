@@ -64,3 +64,33 @@ td input.note { width: 80px; height: 36px; border: 1px solid #C3CADB; border-rad
   nav.menu.ouvert { display: flex; }
   main.contenu { padding: 18px 14px; }
 }
+
+.info { background: #E8F0FB; color: #1F3F7A; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+.nom-ecole { font-size: 28px; line-height: 1.15; }
+.chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.chiffre-carte { background: #fff; border: 1px solid var(--trait); border-top: 4px solid; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.chiffre-carte span { font-size: 13px; color: var(--gris); }
+.chiffre-carte strong { font-family: Inter, sans-serif; font-size: 30px; font-weight: 700; color: var(--nuit); font-variant-numeric: lining-nums tabular-nums; }
+.actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.action { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 1px solid var(--trait); border-radius: 14px; padding: 14px; min-height: 72px; color: var(--encre); }
+.action:hover { border-color: #B9C3DA; }
+.pastille-icone { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; flex: none; }
+.pastille-icone svg { width: 22px; height: 22px; }
+.action-texte { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--gris); }
+.action-texte strong { font-size: 15px; color: var(--nuit); }
+table.compact { min-width: 0; }
+.barre-bas { display: none; }
+@media (max-width: 760px) {
+  .nom-ecole { font-size: 21px; }
+  .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .chiffre-carte strong { font-size: 26px; }
+  .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .action { flex-direction: column; align-items: flex-start; min-height: 112px; padding: 12px; }
+  main.contenu { padding-bottom: 96px; }
+  .barre-bas { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; background: #fff; border-top: 1px solid var(--trait); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .barre-bas button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; color: var(--gris); font-size: 11px; font-weight: 600; padding: 6px 0; min-height: 52px; border-radius: 10px; }
+  .barre-bas button svg { width: 22px; height: 22px; }
+  .barre-bas button.actif { color: var(--bordeaux); background: #F6E7EA; }
+  nav.menu.ouvert { position: static; }
+}
+@media print { .barre-bas, .barre-mobile { display: none !important; } }

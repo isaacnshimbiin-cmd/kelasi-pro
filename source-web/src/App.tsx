@@ -13,6 +13,13 @@ import Points from './pages/Points'
 import Personnel, { Classes } from './pages/Personnel'
 
 const BASE = import.meta.env.BASE_URL
+const BAS: { id: string; titre: string; icone: string; voit: (r: Role) => boolean }[] = [
+  { id: 'tableau', titre: 'Accueil', icone: 'tableau', voit: () => true },
+  { id: 'eleves', titre: 'Élèves', icone: 'eleves', voit: () => true },
+  { id: 'frais', titre: 'Finances', icone: 'frais', voit: Droits.finances },
+  { id: 'presences', titre: 'Appel', icone: 'presences', voit: (r) => ['PREFET_DISCIPLINE', 'PROVISEUR', 'SECRETAIRE', 'ENSEIGNANT', 'ADMINISTRATEUR', 'PREFET'].includes(r) },
+  { id: 'plus', titre: 'Plus', icone: 'classes', voit: () => true },
+]
 const FAITES = ['eleves', 'classes', 'personnel', 'frais', 'centralisation', 'caisse', 'presences', 'points', 'discipline']
 
 type Page = { id: string; titre: string; icone: string; voit: (r: Role) => boolean }
@@ -68,7 +75,7 @@ function Connexion({ arrivee }: { arrivee: Arrivee }) {
   )
 }
 
-function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
+export function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
   const [page, setPageBrut] = useState('tableau')
   const [menuOuvert, setMenuOuvert] = useState(false)
   // Sur téléphone, le menu se referme et la page remonte : on voit tout de suite l'écran choisi.
@@ -79,7 +86,7 @@ function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
     <div className="coquille">
       <div className="barre-mobile">
         <Marque clair />
-        <button className="bouton petit" aria-expanded={menuOuvert} onClick={() => setMenuOuvert(!menuOuvert)}>{menuOuvert ? 'Fermer' : 'Menu'}</button>
+        <img className="drapeau" src={`${BASE}drapeau-rdc.gif`} alt="Drapeau de la République démocratique du Congo" />
       </div>
       <nav className={`menu${menuOuvert ? ' ouvert' : ''}`} aria-label="Menu">
         <span className="pas-mobile"><Marque clair /></span>
@@ -95,17 +102,14 @@ function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
         </div>
       </nav>
       <main className="contenu">
-        <div className="entete">
-          <div>
-            <h1 style={{ fontSize: 28 }}>{ecole.nom || ecole.code}</h1>
-            <p className="discret">Année scolaire {ecole.anneeScolaire} · {moi.nom}</p>
+        <div className="entete entete-ecole">
+          <div style={{ minWidth: 0 }}>
+            <h1 className="nom-ecole">{ecole.nom || ecole.code}</h1>
+            <p className="discret">Année {ecole.anneeScolaire} · {moi.nom} · {LIBELLE_ROLE[moi.role] ?? moi.role}</p>
           </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <span className="pastille">{LIBELLE_ROLE[moi.role] ?? moi.role}</span>
-            <img className="drapeau" src={`${BASE}drapeau-rdc.gif`} alt="Drapeau de la République démocratique du Congo" />
-          </div>
+          <img className="drapeau pas-mobile" src={`${BASE}drapeau-rdc.gif`} alt="Drapeau de la République démocratique du Congo" />
         </div>
-        {page === 'tableau' && <TableauDeBord ecole={ecole} />}
+        {page === 'tableau' && <TableauDeBord ecole={ecole} moi={moi} ouvrir={setPage} />}
         {page === 'eleves' && <Eleves ecole={ecole} moi={moi} />}
         {page === 'classes' && <Classes ecole={ecole} moi={moi} />}
         {page === 'personnel' && <Personnel ecole={ecole} moi={moi} />}
@@ -120,6 +124,12 @@ function Coquille({ ecole, moi }: { ecole: Ecole; moi: Membre }) {
             <p className="discret">Cet écran se fait encore sur la tablette ; il arrive bientôt sur ordinateur.</p></div>
         )}
       </main>
+      <nav className="barre-bas" aria-label="Navigation rapide">
+        {BAS.filter((b) => b.voit(moi.role)).map((b) => (
+          <button key={b.id} className={(b.id === 'plus' ? menuOuvert : page === b.id && !menuOuvert) ? 'actif' : ''}
+            onClick={() => (b.id === 'plus' ? (setMenuOuvert(!menuOuvert), window.scrollTo({ top: 0 })) : setPage(b.id))}>
+            <Icone nom={b.icone} /><span>{b.titre}</span></button>))}
+      </nav>
     </div>
   )
 }
